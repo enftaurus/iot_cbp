@@ -12,6 +12,8 @@ Provides automatic fallback to Mock Mode when running on a laptop or without I2C
 
 import time
 import sys
+import threading
+import esp_controller
 
 # MCP230xx Pin definitions
 BUZZER_PIN = 11
@@ -23,14 +25,19 @@ _mcp_pins = {}
 _is_hardware_available = False
 
 
-def init_hardware(i2c_bus=None, mcp_type="MCP23017", address=0x20):
+def init_hardware(i2c_bus=None, mcp_type="MCP23017", address=0x20, esp_port=None):
     """
-    Initialize Adafruit MCP230xx chip and configure pins 1, 4, 7, and 11 as OUTPUTs.
+    Initialize Adafruit MCP230xx chip and ESP controller.
+    Configures MCP pins 1, 4, 7, and 11 as OUTPUTs.
     Returns True if hardware initialized, False if running in Mock Mode.
     """
     global _mcp_pins, _is_hardware_available
     _mcp_pins.clear()
     _is_hardware_available = False
+
+    # Initialize ESP controller via Serial
+    esp_controller.init_esp(port=esp_port)
+
 
     try:
         import board
@@ -113,12 +120,12 @@ def grant_access_signal(display_duration=2.0):
     Signal Access Granted:
     - Green LEDs (Pins 1, 4, 7) -> ON
     - Buzzer (Pin 11) -> OFF
+    - ESP Relay -> UNLOCK (sends UNLOCK over Serial)
     """
     set_buzzer(False)
     set_green_leds(True)
+    esp_controller.unlock_door()
 
-
-import threading
 
 _buzzer_lock = threading.Lock()
 _buzzer_timer = None
@@ -137,10 +144,12 @@ def deny_access_signal(buzzer_duration=2.0):
     """
     Signal Access Denied (Non-blocking):
     - Green LEDs (Pins 1, 4, 7) -> OFF
+    - ESP Relay -> LOCK
     - Buzzer (Pin 11) -> ON in non-blocking background thread for specified duration
     """
     global _buzzer_timer
     set_green_leds(False)
+    esp_controller.lock_door()
     with _buzzer_lock:
         set_buzzer(True)
         print("   🔊 BUZZER ACTIVATED (Access Denied)")
@@ -150,6 +159,14 @@ def deny_access_signal(buzzer_duration=2.0):
 
 
 def reset_all_pins():
-    """Turn off all green LEDs and buzzer."""
+    """Turn off all green LEDs and buzzer, and signal ESP LOCK."""
     set_green_leds(False)
     set_buzzer(False)
+    esp_controller.lock_door()
+
+
+def close_hardware():
+    """Clean up pins and close ESP serial connection."""
+    reset_all_pins()
+    esp_controller.close_esp()
+

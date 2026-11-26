@@ -94,7 +94,7 @@ def main():
             delete_user_prompt()
         elif choice == '5':
             print("\nShutting down Smart Door Security system. Goodbye!\n")
-            hardware.reset_all_pins()
+            hardware.close_hardware()
             sys.exit(0)
         else:
             print("\n❌ Invalid option. Please select 1, 2, 3, 4, or 5.\n")
@@ -105,5 +105,6 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         print("\n\nSystem interrupted by user. Exiting...")
-        hardware.reset_all_pins()
+        hardware.close_hardware()
         sys.exit(0)
+

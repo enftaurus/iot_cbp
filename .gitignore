@@ -30,3 +30,15 @@ models/
 # Logs & Temporary Files
 *.log
 tmp/
+
+# --- secrets & local caches (added during cleanup) ---
+.env
+.env.*
+!.env.example
+.emv
+*.pem
+credentials.json
+node_modules/
+__pycache__/
+*.pyc
+.claude/worktrees/

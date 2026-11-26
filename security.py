@@ -100,6 +100,7 @@ def start_security_mode(cooldown_seconds=3.0):
                             print("Access: GRANTED")
                             print("Buzzer: OFF")
                             print("Green LEDs: ON (Pins 1, 4, 7)")
+                            print("ESP Relay: UNLOCKED (Command: UNLOCK)")
                             print("=================================\n")
                             
                             hardware.grant_access_signal()
@@ -122,6 +123,7 @@ def start_security_mode(cooldown_seconds=3.0):
                             print("Unknown Person")
                             print(f"Similarity: {sim_pct}% (Below threshold)")
                             print("Access: DENIED")
+                            print("ESP Relay: LOCKED (Command: LOCK)")
                             print("⚠ BUZZER ACTIVATED (Pin 11)")
                             print("=================================\n")
                             

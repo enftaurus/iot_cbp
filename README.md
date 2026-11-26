@@ -21,23 +21,43 @@ facial-door-security/
 ├── face_recognition_module.py # Face detection, embedding generation & comparison
 ├── registration.py            # User registration workflow & sample capture
 ├── security.py                # Lock / continuous security monitoring mode
-├── hardware.py                # MCP230xx I2C GPIO driver (Pins 1, 4, 7 & 11)
+├── hardware.py                # Combined hardware controller (MCP + ESP)
+├── esp_controller.py          # ESP32/ESP8266 Serial driver (115200 baud)
 ├── buzzer.py                  # Buzzer trigger wrapper
 ├── storage.py                 # Local pickle database manager
 ├── requirements.txt           # Python dependencies
+├── firmware/
+│   └── esp_door_controller/
+│       └── esp_door_controller.ino  # ESP32 Relay & Status LED firmware
 └── data/                      # Local storage directory
     └── faces.pkl              # Saved embeddings database
 ```
 
 ---
 
-## MCP230xx Pin Setup (Enthu Technologies / Raspberry Pi)
+## Hardware Configurations
+
+### 1. ESP32 / ESP8266 Door Relay Controller (Serial / USB)
+Connect the ESP to the Raspberry Pi / PC via USB (auto-detected on `/dev/ttyUSB0`, `/dev/ttyACM0`, or set `ESP_PORT` env var).
+- **Baud Rate**: `115200`
+- **Commands**:
+  - `UNLOCK\n`: Triggers Relay ON (Active LOW), Green LED ON, Red LED OFF. Auto-relocks after 5 seconds.
+  - `LOCK\n`: Deactivates Relay (Active HIGH), Green LED OFF, Red LED ON.
+
+| ESP Pin | Component | Active State | Description |
+|---------|-----------|--------------|-------------|
+| **GPIO 27** | Relay Pin | LOW (`0`) | Door lock solenoid / electromagnetic strike |
+| **GPIO 26** | Green LED | HIGH (`1`) | Access Granted Indicator |
+| **GPIO 25** | Red LED | HIGH (`1`) | Standby / Locked Indicator |
+
+### 2. MCP230xx Pin Setup (Enthu Technologies / Raspberry Pi)
 | Pin | Function | Active State | Behavior |
 |-----|----------|--------------|----------|
 | **Pin 11** | Buzzer Alarm | HIGH (`True`) | ON for 2s when Unknown face detected |
 | **Pin 1** | Green LED 1 | HIGH (`True`) | ON when Registered face matched |
 | **Pin 4** | Green LED 2 | HIGH (`True`) | ON when Registered face matched |
 | **Pin 7** | Green LED 3 | HIGH (`True`) | ON when Registered face matched |
+
 
 ### Hardware Configuration Code in `main.py`
 On the Raspberry Pi, ensure I2C is enabled (`sudo raspi-config`) and uncomment/configure the hardware initialization in `main.py`:
